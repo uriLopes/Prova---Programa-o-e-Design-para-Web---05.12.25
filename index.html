@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Blog RPG - O Pergaminho Velho</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        :root {
+            --highlight-color: #ffcc00; 
+            --article-bg: #ffffff; 
+            --article-text: #1c1c1c; 
+            --meta-text: #555555; 
+            --body-bg: #090909; 
+            --sidebar-bg: #2e2e2e; 
+            --border-color: #e0e0e0; 
+            --white-text: #ffffff;
+        }
+
+        body.dark-mode {
+            --article-bg: #1f1f1f; 
+            --article-text: #e0e0e0; 
+            --meta-text: #aaaaaa; 
+            --body-bg: #000000; 
+            --sidebar-bg: #141414; 
+            --border-color: #333333; 
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { font-size: 16px; }
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--body-bg);
+            color: var(--article-text);
+            line-height: 1.6;
+            overflow-x: hidden; 
+        }
+
+        a { text-decoration: none; transition: 0.3s; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        #wrapper {
+            display: grid;
+            grid-template-columns: 18rem 1fr; 
+            min-height: 100vh;
+        }
+
+        .profile-sidebar {
+            background-color: var(--sidebar-bg);
+            padding: 2rem;
+            color: var(--white-text);
+            position: fixed;
+            width: 18rem;
+            height: 100vh;
+            z-index: 1000;
+            overflow-y: auto;
+            border-right: 1px solid rgba(0,0,0,0.5);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            width: 3.5rem;
+            height: auto;
+            background: transparent;
+        }
+
+        .menu-toggle { display: none; }
+        
+        .profile-sidebar nav ul {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .profile-sidebar nav ul li a {
+            color: var(--white-text);
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            padding: 0.5rem 0;
+            display: block;
+        }
+        .profile-sidebar nav ul li a:hover { color: var(--highlight-color); padding-left: 5px; }
+
+        
+        .mode-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background-color: var(--highlight-color);
+            color: #1c1c1c;
+            border: none;
+            padding: 0.8rem;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            border-radius: 4px;
+            gap: 0.5rem;
+        }
+
+        .sidebar-info {
+            margin-top: auto;
+            padding-top: 2rem;
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+        
+        main {
+            grid-column: 2 / 3;
+            width: 100%;
+        }
+
+        .article-grid {
+            display: flex;
+            flex-direction: column;
+        }
+
+        
+        .article-block {
+            display: grid;
+            grid-template-columns: 35% 45% 20%; 
+            background-color: var(--article-bg);
+            border-bottom: 1px solid var(--border-color);
+            min-height: 20rem;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .article-block:hover {
+            z-index: 10;
+            transform: scale(1.01);
+            border-color: transparent;
+        }
+
+        .article-media {
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .article-media::after { 
+            content: ''; position: absolute; inset: 0;
+            background: rgba(0,0,0,0.2); transition: 0.3s;
+        }
+        .article-block:hover .article-media::after { background: rgba(0,0,0,0); }
+
+        .article-content {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .date {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--meta-text);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .article-content h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            color: var(--article-text);
+        }
+
+        .article-content p {
+            font-size: 0.9rem;
+            color: var(--meta-text);
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .view-post-link {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--article-text);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--highlight-color);
+            align-self: flex-start;
+            padding-bottom: 2px;
+        }
+
+        .article-status {
+            background-color: var(--highlight-color);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #1c1c1c;
+            font-weight: 600;
+        }
+        .article-status div { margin-bottom: 1.5rem; }
+        .article-status span { display: block; font-weight: 400; font-size: 0.7rem; opacity: 0.8; margin-bottom: 0.2rem;}
+        
+        .share-icons a {
+            color: #1c1c1c; font-size: 1.1rem; margin-right: 0.8rem;
+        }
+
+        
+        .card-bg-1 { background-image: url('crise de sessao.jpg'); } 
+        .card-bg-2 { background-image: url('Biblioteca de Regras.jpg'); }
+        .card-bg-3 { background-image: url('Recursos para Mestres.jpg'); }
+        .card-bg-4 { background-image: url('Artigos e Blog.jpg'); }
+        .card-bg-5 { background-image: url('Fórum.png'); }
+        .card-bg-6 { background-image: url('A Queda do Rei Lich.jpg'); }
+        .card-bg-7 { background-image: url('mapas mentais.webp'); }
+        .card-bg-8 { background-image: url('Recursos para Jogadores.jpg'); } 
+        .card-bg-9 { background-image: url('musica e ambiente.webp'); }
+
+        
+        .content-footer {
+            background-color: var(--sidebar-bg);
+            color: var(--white-text);
+            padding: 3rem 1rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+        .icon-list {
+            display: flex; justify-content: center; gap: 1.5rem; margin: 1.5rem 0;
+        }
+        .icon-list a { color: var(--white-text); font-size: 1.4rem; }
+        .icon-list a:hover { color: var(--highlight-color); }
+
+        @media (max-width: 1024px) {
+            #wrapper { grid-template-columns: 16rem 1fr; }
+            .profile-sidebar { width: 16rem; }
+            .article-block { grid-template-columns: 30% 50% 20%; }
+        }
+
+          @media (max-width: 768px) {
+            
+            #wrapper {
+                display: block; 
+                width: 100%;
+            }
+
+           
+            .profile-sidebar {
+                position: sticky; 
+                top: 0;
+                width: 100%;
+                height: auto; 
+                padding: 0.8rem 1.2rem;
+                display: flex;
+                flex-direction: column;
+                border-right: none;
+                border-bottom: 2px solid var(--highlight-color); 
+                box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            }
+
+            
+            .logo-container {
+                margin-bottom: 0;
+                width: 100%;
+                justify-content: space-between;
+                flex-direction: row-reverse; 
+            }
+
+            .logo { width: 2.5rem; }
+
+            
+            .menu-toggle {
+                display: block;
+                background: none;
+                border: none;
+                color: var(--white-text);
+                font-size: 1.8rem;
+                cursor: pointer;
+                padding: 0.5rem;
+            }
+
+           
+            .profile-sidebar nav {
+                max-height: 0; 
+                overflow: hidden;
+                width: 100%;
+                transition: max-height 0.4s ease-in-out;
+            }
+            
+           
+            .profile-sidebar nav.active {
+                max-height: 500px;
+                margin-top: 1rem;
+                padding-bottom: 1rem;
+                border-top: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .profile-sidebar nav ul {
+                text-align: center;
+                gap: 0;
+            }
+            .profile-sidebar nav ul li a {
+                padding: 0.8rem 0;
+                font-size: 1rem;
+                border-bottom: 1px solid rgba(255,255,255,0.05);
+            }
+
+         
+            .mode-toggle {
+                margin-top: 1rem;
+                width: 100%;
+            }
+
+          
+            .sidebar-info { display: none; }
+
+          
+            main {
+                width: 100%;
+                padding-top: 0;
+            }
+
+           
+            .article-block {
+                display: flex;
+                flex-direction: column;
+                min-height: auto;
+                border-bottom: 1px solid var(--border-color);
+                margin-bottom: 1rem; 
+            }
+
+            .article-block:hover {
+                transform: none; 
+            }
+
+            .article-media {
+                width: 100%;
+                height: 200px; 
+            }
+
+            .article-content {
+                width: 100%;
+                padding: 1.5rem;
+                border-right: none;
+            }
+
+            .article-content h2 {
+                font-size: 1.3rem; 
+            }
+
+            .article-status {
+                width: 100%;
+                padding: 1rem 1.5rem;
+                flex-direction: row; 
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap; 
+                gap: 1rem;
+            }
+            
+            .article-status div { margin-bottom: 0; }
+           
+            .article-status span { display: none; } 
+            
+            .posted, .categories {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="wrapper">
+        
+        <aside class="profile-sidebar">
+            <div class="logo-container">
+                <button class="menu-toggle" onclick="toggleMenu()" aria-label="Abrir Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <img src="gema.png" alt="Logo RPG" class="logo">
+            </div>
+
+            <nav id="main-nav">
+                <button class="mode-toggle" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon" id="mode-icon"></i>
+                    <span id="mode-text">MODO ESCURO</span>
+                </button>
+
+                <ul>
+                    <li><a href="#">Guias Essenciais</a></li>
+                    <li><a href="#">Dicas para Jogadores</a></li>
+                    <li><a href="#">Dicas para Mestres</a></li>
+                    <li><a href="#">Resenhas</a></li>
+                    <li><a href="#">Notícias</a></li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-info">
+                <p>O Pergaminho Velho</p>
+                <p>© 2025 Direitos Reservados</p>
+            </div>
+        </aside>
+
+        <main>
+            <div class="article-grid">
+
+                <article class="article-block">
+                    <div class="article-media card-bg-1"></div>
+                    <div class="article-content">
+                        <span class="date">23 Jul 2025</span>
+                        <h2>Crise de Meio de Sessão: Foco</h2>
+                        <p>Como mestres podem recuperar a atenção dos jogadores quando a energia começa a cair.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> Mestre</div>
+                        <div class="categories"><span>cat:</span> Guias</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-2"></div>
+                    <div class="article-content">
+                        <span class="date">07 Jul 2025</span>
+                        <h2>Guia Definitivo do Bardo</h2>
+                        <p>Builds, magias e dicas de interpretação para fazer seu Bardo brilhar.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> JogadorXP</div>
+                        <div class="categories"><span>cat:</span> Classes</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-3"></div>
+                    <div class="article-content">
+                        <span class="date">30 Jun 2025</span>
+                        <h2>Armadilhas de Nível Alto</h2>
+                        <p>Desafie jogadores experientes com armadilhas mortais e quebra-cabeças.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> DM_Evil</div>
+                        <div class="categories"><span>cat:</span> Masmorras</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-4"></div>
+                    <div class="article-content">
+                        <span class="date">15 Jun 2025</span>
+                        <h2>Combate Tático e Grid</h2>
+                        <p>Aprenda a usar o posicionamento e cobertura para vencer batalhas difíceis.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> Tático</div>
+                        <div class="categories"><span>cat:</span> Combate</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-5"></div>
+                    <div class="article-content">
+                        <span class="date">28 Mai 2025</span>
+                        <h2>Resenha: O Tesouro do Dragão</h2>
+                        <p>Vale a pena comprar o novo módulo de aventura? Nossa análise completa.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> Crítico</div>
+                        <div class="categories"><span>cat:</span> Resenhas</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-6"></div>
+                    <div class="article-content">
+                        <span class="date">10 Mai 2025</span>
+                        <h2>Interpretando Vilões</h2>
+                        <p>Saia do clichê e crie antagonistas com motivações profundas.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> Ator</div>
+                        <div class="categories"><span>cat:</span> Roleplay</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-7"></div>
+                    <div class="article-content">
+                        <span class="date">05 Abr 2025</span>
+                        <h2>Mapas Mentais para RPG</h2>
+                        <p>Como organizar suas notas de campanha para nunca mais esquecer um NPC.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> OrgMaster</div>
+                        <div class="categories"><span>cat:</span> Dicas</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-8"></div>
+                    <div class="article-content">
+                        <span class="date">20 Mar 2025</span>
+                        <h2>Sessão Zero: O Guia</h2>
+                        <p>Evite problemas futuros alinhando expectativas antes de rolar o primeiro dado.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> Social</div>
+                        <div class="categories"><span>cat:</span> Grupo</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="article-block">
+                    <div class="article-media card-bg-9"></div>
+                    <div class="article-content">
+                        <span class="date">12 Fev 2025</span>
+                        <h2>Música e Ambiente</h2>
+                        <p>As melhores playlists para combate, exploração e momentos de tensão.</p>
+                        <a href="#" class="view-post-link">+ VER POST</a>
+                    </div>
+                    <div class="article-status">
+                        <div class="posted"><span>por:</span> DJ_Bard</div>
+                        <div class="categories"><span>cat:</span> Audio</div>
+                        <div class="share-icons">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+
+            <footer class="content-footer">
+                <p>SIGA NOSSAS REDES</p>
+                <ul class="icon-list">
+                    <li><a href="#"><i class="fab fa-vimeo-v"></i></a></li>
+                    <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
+                    <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                    <li><a href="#"><i class="fab fa-youtube"></i></a></li>
+                    <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                </ul>
+                <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 1rem;">Blog O Pergaminho Velho - RPG & Aventuras</p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Menu Mobile
+        function toggleMenu() {
+            const nav = document.getElementById('main-nav');
+            const icon = document.querySelector('.menu-toggle i');
+            
+            nav.classList.toggle('active');
+            
+            if (nav.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        }
+
+        // Modo Escuro
+        function applyMode(isDarkMode) {
+            const body = document.body;
+            const icon = document.getElementById('mode-icon');
+            const text = document.getElementById('mode-text');
+            
+            if (isDarkMode) {
+                body.classList.add('dark-mode');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                text.textContent = 'MODO CLARO';
+            } else {
+                body.classList.remove('dark-mode');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                text.textContent = 'MODO ESCURO';
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            applyMode(!isDarkMode);
+            localStorage.setItem('darkMode', !isDarkMode ? 'enabled' : 'disabled');
+        }
+
+        
+        (function checkDarkMode() {
+            const savedMode = localStorage.getItem('darkMode');
+            if (savedMode === 'enabled') {
+                applyMode(true);
+            } else {
+                
+                applyMode(false);
+            }
+        })();
+    </script>
+</body>
+</html>
